@@ -1,0 +1,28 @@
+{
+  "name": "pro-designer",
+  "owner": {
+    "name": "akkki007"
+  },
+  "metadata": {
+    "description": "Rebuild UI from a reference image and prove the match with a render-diff loop.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "pixel-clone",
+      "source": "./plugins/pixel-clone",
+      "description": "Measure a reference image, fit fonts by real text width, trace logos to SVG, and diff the render until it matches.",
+      "version": "0.1.0",
+      "category": "development",
+      "keywords": [
+        "design",
+        "frontend",
+        "pixel-perfect",
+        "clone",
+        "css",
+        "screenshot",
+        "diff"
+      ]
+    }
+  ]
+}
