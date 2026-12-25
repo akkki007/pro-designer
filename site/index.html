@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>pixel-clone</title>
+<meta name="claude:search" content="Landing page for pixel-clone, a Claude Code skill that rebuilds a UI from a screenshot and measures how closely it matches. The site is one sheet of dotted paper you drag around, with a dock to jump between stops. Colourful app pieces rain into a pile and fly back to their exact places, and sliders let visitors match a card by eye against a live pixel diff.">
+<meta name="description" content="A Claude skill that rebuilds a UI from a screenshot and measures how closely it matches.">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Geist:wght@400;500;600&family=Geist+Mono&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f4f4f4);--soft:light-dark(#5c5c5c,#a6a6a6);--line:light-dark(#dedede,#333);--dot:light-dark(#d6d6d6,#2e2e2e);--fill:light-dark(#f2f2f2,#1d1d1d);--hot:#ff5427;--lift:0 1px 2px #0002,0 8px 24px #0000001f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Geist,system-ui,sans-serif}
+.js,.js body{height:100%;overflow:clip}
+h1,h2,h3,p,ol,figure{margin:0;padding:0}a{color:inherit;text-underline-offset:4px}
+h1,h2{font-weight:600;letter-spacing:-.045em;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(37px,6.4vw,68px)}h2{font-size:clamp(32px,4.6vw,52px)}
+h3{font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+button{font:500 16px/1.2 Geist,system-ui,sans-serif;min-height:44px;border:0;border-radius:26px;padding:0 20px;cursor:pointer}
+button:disabled,input:disabled{opacity:.55;cursor:default}
+code{font:14px/1.5 "Geist Mono",ui-monospace,monospace;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text;cursor:text}
+/* the paper */
+.js #view{position:fixed;inset:0;overflow:clip;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;background:radial-gradient(var(--dot) 1.1px,transparent 1.4px) 0 0/26px 26px}
+.js #view.pan,.js #view.pan *{cursor:grabbing}
+.js #world{position:absolute;left:0;top:0;will-change:transform}
+.js .st{position:absolute;width:100vw;min-height:100vh;min-height:100dvh}
+.st{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 16px 104px;position:relative}
+.note{font:600 25px/1.1 Caveat,cursive;color:var(--soft);position:absolute;display:flex;align-items:center;gap:8px;pointer-events:none;white-space:nowrap}
+.note svg{flex:none}
+/* fixed controls */
+.pill{position:fixed;z-index:9;top:14px;display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 18px;border-radius:26px;background:var(--bg);box-shadow:var(--lift),0 0 0 1px var(--line);text-decoration:none;font-weight:500;font-size:16px}
+#logo{left:16px}#git{right:16px}
+#dock{position:fixed;z-index:9;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:5px;border-radius:32px;background:#111;box-shadow:var(--lift),0 0 0 1px light-dark(#111,#3a3a3a)}
+#dock a{color:#bdbdbd;text-decoration:none;font-weight:500;font-size:16px;min-height:46px;padding:0 20px;border-radius:26px;display:grid;place-items:center;white-space:nowrap}
+#dock a:hover{color:#fff}#dock a[aria-current]{background:#fff;color:#111}
+/* home */
+#s-home{justify-content:space-between;padding-bottom:104px}
+.hero{display:grid;gap:16px;justify-items:center;text-align:center;margin-block:auto;padding-block:8px 22px}
+.hero p{color:var(--soft);max-width:34em;font-size:18px;text-wrap:balance}
+h1 span{display:inline-block;animation:in .5s both cubic-bezier(.2,.8,.3,1);animation-delay:calc(var(--i)*60ms)}
+@keyframes in{from{opacity:0;filter:blur(10px);transform:translateY(8px)}}
+.cmd{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--fill);border-radius:28px;padding:6px 6px 6px 20px;max-width:100%;text-align:left}
+.cmd button,#play{background:var(--ink);color:var(--bg);flex:none;min-width:84px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:100%}
+#play{min-height:56px;min-width:166px;border-radius:28px}
+#off{min-height:1.5em;font-size:15px;color:var(--soft);font-variant-numeric:tabular-nums}
+.screen{width:min(780px,100%);display:grid;grid-template-columns:repeat(10,minmax(0,1fr));grid-auto-rows:66px;grid-auto-flow:dense;gap:10px;isolation:isolate}
+.slot{grid-column:span var(--w,1);grid-row:span var(--h,1);border-radius:16px;position:relative}
+.slot:before{content:"";position:absolute;inset:0;z-index:-1;border:1.5px dashed transparent;border-radius:inherit;transition:border-color .4s}
+.loose .slot:before{border-color:var(--line)}
+.pc{height:100%;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 14px;font-weight:600;font-size:16px;line-height:1.1;letter-spacing:-.01em;color:#111;background:#ededed;cursor:grab;touch-action:none;position:relative;overflow:hidden;will-change:transform;white-space:nowrap}
+.pc:active{cursor:grabbing}.pc.t{padding:0}.pc.k{box-shadow:0 0 0 1px light-dark(#111,#3a3a3a)}.pc svg{display:block;flex:none}.pc small{font-weight:500;font-size:13px;display:block;margin-top:3px}
+.bar{flex:1;height:8px;border-radius:9px;background:linear-gradient(90deg,#111 62%,#0002 0);position:relative}.bar:after{content:"";position:absolute;left:62%;top:50%;width:22px;height:22px;margin:-11px;border-radius:50%;background:#fff;border:2px solid #111}
+.sw{width:42px;height:25px;border-radius:20px;background:#111;position:relative;flex:none}.sw:after{content:"";position:absolute;right:3px;top:3px;width:19px;height:19px;border-radius:50%;background:#fff}
+/* how */
+ol{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;width:min(1100px,100%);margin-top:44px}
+li{border-radius:22px;padding:20px 20px 24px;color:#111;background:var(--c);transform:rotate(var(--r));transition:transform .35s cubic-bezier(.2,1.6,.4,1)}
+li:hover{transform:rotate(0) translateY(-6px)}
+li svg{width:100%;height:auto;display:block;margin-bottom:16px}li p{font-size:16px;line-height:1.45;margin-top:6px}
+/* try */
+.demo{background:#111;color:#f4f4f4;border-radius:28px;padding:clamp(16px,2.6vw,32px);width:min(1020px,100%);box-shadow:var(--lift),0 0 0 1px light-dark(#111,#333)}
+.demo h2{font-size:clamp(26px,3.4vw,38px)}
+.top{display:flex;justify-content:space-between;align-items:end;gap:10px 32px;flex-wrap:wrap;margin-bottom:18px}
+.top p,.score+span,figcaption,#say,.ctl output{color:#a6a6a6}.top p{margin-top:6px}
+.score{font-size:clamp(40px,5.4vw,60px);font-weight:600;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums;color:var(--hot)}.score.ok{color:#fff}
+.score+span,figcaption{font-size:14px}figcaption{margin-top:6px}
+.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+canvas{display:block;width:100%;border-radius:12px;background:#000}#diff{box-shadow:0 0 0 1px #383838}
+.ctl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 24px;margin:16px 0 12px}
+.ctl label{font-size:15px;display:grid;grid-template-columns:1fr auto;cursor:default}.ctl output{font-variant-numeric:tabular-nums}
+input{grid-column:1/-1;width:100%;height:44px;margin:0;accent-color:var(--hot);cursor:pointer}
+.act{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}#solve{background:var(--hot);color:#111}#next{background:#2c2c2c;color:#fff}#say{font-size:15px}
+/* install */
+.get{width:min(700px,100%);display:grid;gap:12px;margin-top:36px}.get .cmd{margin-bottom:16px;background:var(--fill)}.get p{color:var(--soft);font-size:16px;text-wrap:pretty}
+@media(max-width:1000px){ol{grid-template-columns:repeat(2,minmax(0,1fr));width:min(640px,100%)}.edge{display:none}}
+@media(max-width:640px){
+.screen{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:42px;gap:6px}.slot,.pc{border-radius:13px}.slot.ti{--w:5!important}.slot.bo{--w:2!important}.pc{font-size:15px;padding:0 10px}.pc.bo{font-size:0}.pc.bo:after{content:"Book it";font-size:15px}
+.hero{gap:10px;padding-bottom:12px}.hero p{font-size:16px}.cta .cmd{display:none}#play{min-height:48px}
+.st{padding-top:72px}#s-home{padding-bottom:96px}ol{gap:10px;margin-top:24px}li{padding:12px 14px 16px}li svg{margin-bottom:10px}li p{font-size:15px}h3{font-size:18px}
+#dock a{padding:0 14px;font-size:15px}.demo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}.top,.views{display:contents}.top>div:first-child,.ctl,.act{grid-column:1/-1}.top p{font-size:15px}.views figure:nth-child(3),.top>div:last-child{order:1}.top>div:last-child{align-self:center;line-height:1.3}.ctl,.act{order:2}.ctl{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;margin:4px 0 0}.ctl label{font-size:14px}.ctl input{height:36px}.act button{flex:1 1 auto}.get .cmd{border-radius:22px}}
+@media(prefers-reduced-motion:reduce){h1 span{animation:none}.pc{cursor:default}li{transition:none}}
+</style></head><body>
+<a class="pill" id="logo" href="#home"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect width="15" height="15" rx="3" fill="currentColor"/><rect x="7" y="7" width="15" height="15" rx="3" fill="#ff5427"/></svg>pixel-clone</a>
+<a class="pill" id="git" href="https://github.com/akkki007/pro-designer">GitHub</a>
+<div id="view"><main id="world">
+<section class="st" id="s-home" data-at="0,0">
+<div class="hero">
+<h1><span style="--i:0">Screenshot</span> <span style="--i:1">in.</span><br><span style="--i:2">Every</span> <span style="--i:3">piece</span> <span style="--i:4">in</span> <span style="--i:5">place.</span></h1>
+<p>A Claude skill that rebuilds any design image in code, then measures the gap and closes it.</p>
+<div class="cta"><button id="play">Knock it over</button><div class="cmd"><code>/plugin install pixel-clone --marketplace akkki007/pro-designer</code><button data-copy>Copy</button></div></div>
+<div id="off"></div>
+</div>
+<div class="screen" id="screen" role="img" aria-label="A small trip planner app, built from separate pieces you can drag"></div>
+<div class="note edge" style="left:3.5vw;top:24%;transform:rotate(-7deg)">throw the pieces around<svg width="34" height="40" viewBox="0 0 34 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 4c17 2 25 13 22 31M17 28l8 8 6-10"/></svg></div>
+<div class="note edge" style="right:3vw;top:30%;transform:rotate(5deg)">drag the paper too<svg width="46" height="24" viewBox="0 0 46 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 17C14 5 27 5 42 12M33 4l9 8-11 6"/></svg></div>
+</section>
+<section class="st" id="s-how" data-at="1,0"><h2>How the skill does it</h2>
+<ol>
+<li style="--c:#ffc93c;--r:-2deg"><svg viewBox="0 0 200 110" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" aria-hidden="true"><rect x="42" y="14" width="138" height="62" rx="12" fill="#fff"/><path d="M42 94h138M42 87v14M180 87v14M22 14v62M15 14h14M15 76h14"/><rect x="60" y="32" width="60" height="9" rx="4.500" fill="#111" stroke="none"/><rect x="60" y="50" width="88" height="9" rx="4.500" fill="#111" opacity=".3" stroke="none"/></svg><h3>Measure</h3><p>Reads sizes, spacing and colours from your image before any code.</p></li>
+<li style="--c:#7ad0ff;--r:1.5deg"><svg viewBox="0 0 200 110" aria-hidden="true"><path d="M10 13h180M10 84h180" stroke="#111" stroke-width="2.500" stroke-dasharray="3 7" stroke-linecap="round"/><text x="100" y="76" text-anchor="middle" font-family="Geist,system-ui,sans-serif" font-weight="600" font-size="75" letter-spacing="-3" fill="#111">Type</text></svg><h3>Fit the type</h3><p>Solves font size and spacing from real text width, so lines wrap the same.</p></li>
+<li style="--c:#ffb3d6;--r:-1deg"><svg viewBox="0 0 200 110" aria-hidden="true"><rect x="20" y="8" width="160" height="94" rx="13" fill="#fff"/><rect x="32" y="20" width="62" height="70" rx="8" fill="#2f6bff"/><rect x="104" y="20" width="64" height="20" rx="7" fill="#111"/><rect x="104" y="48" width="28" height="42" rx="7" fill="#ffc93c"/><rect x="140" y="48" width="28" height="42" rx="7" fill="#ff5427"/></svg><h3>Build</h3><p>Next.js, React, Tailwind or plain HTML. Flat logos become SVG.</p></li>
+<li style="--c:#7fe0a8;--r:2deg"><svg viewBox="0 0 200 110" aria-hidden="true"><rect x="42" y="10" width="104" height="72" rx="13" fill="#fff"/><rect x="56" y="26" width="104" height="72" rx="13" fill="#ff5427"/><path d="M56 39a13 13 0 0 1 13-13h77v43a13 13 0 0 1-13 13H56z" fill="#111"/><path d="M84 54l12 12 21-24" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Diff and fix</h3><p>Compares, fixes the worst part, repeats. You get the final numbers.</p></li>
+</ol></section>
+<section class="st" id="s-try" data-at="1,1"><div class="demo" role="group" aria-labelledby="dh">
+<div class="top"><div><h2 id="dh">Try matching it by eye</h2><p>Move the sliders until it all goes black.</p></div>
+<div><div class="score" id="score">–</div><span>mean difference, out of 255</span></div></div>
+<div class="views">
+<figure><canvas id="ref" width="640" height="520" role="img" aria-label="Reference card"></canvas><figcaption>Reference</figcaption></figure>
+<figure><canvas id="mine" width="640" height="520" role="img" aria-label="Your version of the card"></canvas><figcaption>Yours</figcaption></figure>
+<figure><canvas id="diff" width="640" height="520" role="img" aria-label="Pixels that differ, glowing on black"></canvas><figcaption>Difference</figcaption></figure>
+</div>
+<div class="ctl" id="ctl"></div>
+<div class="act"><button id="solve">Solve it with a diff</button><button id="next">New card</button><span id="say" role="status"></span></div>
+</div></section>
+<section class="st" id="s-install" data-at="0,1"><h2>Install it, then ask</h2>
+<div class="get"><h3>Claude Code</h3><div class="cmd"><code>/plugin install pixel-clone --marketplace akkki007/pro-designer</code><button data-copy>Copy</button></div>
+<h3>Then attach a design and say</h3><div class="cmd"><code>Clone this design pixel perfect in Next.js.</code><button data-copy>Copy</button></div>
+<p>Needs Python 3 with Pillow, and Chrome or Chromium. Using the Claude app? <a href="https://github.com/akkki007/pro-designer#install">Upload it as a skill</a>.</p>
+<p>Free and open source, MIT licence. Clone designs you own or have permission to use.</p></div></section>
+</main></div>
+<nav id="dock" aria-label="Sections"><a href="#home">Home</a><a href="#how">How</a><a href="#try">Try it</a><a href="#install">Install</a></nav>
+<script src="matter.min.js"></script>
+<script>{
+// the paper: drag, throw, wheel or use the dock
+const view=document.getElementById('view'),world=document.getElementById('world'),links=[...document.querySelectorAll('#dock a')],calm=matchMedia('(prefers-reduced-motion:reduce)');
+const stops=[...document.querySelectorAll('.st')].map(el=>({el,name:el.id.slice(2),at:el.dataset.at.split(',').map(Number),x:0,y:0}));
+const cam={x:0,y:0,vx:0,vy:0},max={x:0,y:0};let goal=null,grab=null,raf=0,last=0,now='home';
+function layout(){
+ const W=view.clientWidth,H=view.clientHeight,row=Math.max(...stops.filter(s=>!s.at[1]).map(s=>s.el.offsetHeight));
+ for(const s of stops){s.x=s.at[0]*W;s.y=s.at[1]*row;s.el.style.left=s.x+'px';s.el.style.top=s.y+'px'}
+ max.x=W;max.y=Math.max(...stops.map(s=>s.y+s.el.offsetHeight))-H;
+}
+const over=(v,m)=>v<0?v:v>m?v-m:0;
+function paint(){
+ world.style.transform=`translate3d(${-cam.x.toFixed(1)}px,${-cam.y.toFixed(1)}px,0)`;view.style.backgroundPosition=`${-cam.x.toFixed(1)}px ${-cam.y.toFixed(1)}px`;
+ const cx=cam.x+view.clientWidth/2,cy=cam.y+view.clientHeight/2,s=stops.reduce((a,b)=>{const d=q=>Math.hypot(q.x+q.el.offsetWidth/2-cx,q.y+q.el.offsetHeight/2-cy);return d(b)<d(a)?b:a});
+ if(!goal)now=s.name;for(const a of links){if(a.hash.slice(1)===now)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')}
+}
+function tick(t){
+ raf=0;const dt=Math.min(3,last?(t-last)/16.67:1);last=t;let on=false;
+ if(goal){const k=1-Math.pow(.87,dt);cam.x+=(goal.x-cam.x)*k;cam.y+=(goal.y-cam.y)*k;if(Math.hypot(goal.x-cam.x,goal.y-cam.y)<.4){cam.x=goal.x;cam.y=goal.y;goal=null}else on=true}
+ else if(!grab)for(const[a,v]of[['x','vx'],['y','vy']]){
+  const o=over(cam[a],max[a]);cam[a]+=cam[v]*dt;cam[v]*=Math.pow(o?.78:.945,dt);if(o)cam[a]-=o*(1-Math.pow(.86,dt));
+  if(Math.abs(cam[v])>.05||Math.abs(o)>.4)on=true;else{cam[v]=0;if(o)cam[a]=o<0?0:max[a]}}
+ paint();if(on)raf=requestAnimationFrame(tick);else last=0;
+}
+const wake=()=>{if(!raf)raf=requestAnimationFrame(tick)};
+function go(name,jump){const s=stops.find(q=>q.name===name)||stops[0];now=s.name;cam.vx=cam.vy=0;goal={x:s.x,y:Math.min(s.y,max.y)};if(jump||calm.matches){cam.x=goal.x;cam.y=goal.y;goal=null;paint()}else wake()}
+view.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('a,button,input,label,code,.pc'))return;goal=null;cam.vx=cam.vy=0;grab={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp};view.setPointerCapture(e.pointerId);view.classList.add('pan')});
+view.addEventListener('pointermove',e=>{if(!grab||grab.id!==e.pointerId)return;const dx=grab.x-e.clientX,dy=grab.y-e.clientY,dt=Math.max(1,e.timeStamp-grab.t)/16.67;
+ cam.x+=dx*(over(cam.x,max.x)?.4:1);cam.y+=dy*(over(cam.y,max.y)?.4:1);cam.vx=cam.vx*.6+dx/dt*.4;cam.vy=cam.vy*.6+dy/dt*.4;grab.x=e.clientX;grab.y=e.clientY;grab.t=e.timeStamp;wake()});
+const drop=e=>{if(!grab||grab.id!==e.pointerId)return;if(e.timeStamp-grab.t>90||calm.matches)cam.vx=cam.vy=0;const c=v=>Math.max(-60,Math.min(60,v));cam.vx=c(cam.vx);cam.vy=c(cam.vy);grab=null;view.classList.remove('pan');wake()};
+view.addEventListener('pointerup',drop);view.addEventListener('pointercancel',drop);
+addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();goal=null;cam.vx=cam.vy=0;const k=e.deltaMode?30:1,c=(v,m)=>Math.max(0,Math.min(m,v));let dx=e.deltaX,dy=e.deltaY;if(e.shiftKey&&!dx){dx=dy;dy=0}cam.x=c(cam.x+dx*k,max.x);cam.y=c(cam.y+dy*k,max.y);wake()},{passive:false});
+addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d||e.altKey||e.metaKey||e.ctrlKey||e.target.closest('input'))return;e.preventDefault();goal=null;cam.vx=d[0]*22;cam.vy=d[1]*22;wake()});
+// tabbing into another stop brings it into view
+view.addEventListener('focusin',e=>{if(!e.target.matches(':focus-visible'))return;const s=stops.find(q=>q.el.contains(e.target));if(s&&s.name!==now)go(s.name)});
+for(const a of document.querySelectorAll('#dock a,#logo'))a.addEventListener('click',e=>{e.preventDefault();try{history.replaceState(null,'',a.hash)}catch{}go(a.hash.slice(1))});
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+const refit=()=>{layout();go(now,true)};addEventListener('resize',refit);
+layout();go(location.hash.slice(1),true);document.fonts?.ready.then(()=>{layout();if(!grab&&!goal)go(now,true)});
+}</script>
+<script>{
+// the hero: pieces of an app fall, pile up, and fly home
+const stage=document.getElementById('s-home'),screen=document.getElementById('screen'),play=document.getElementById('play'),off=document.getElementById('off');
+const face=(bg,skin,hair,eyes)=>`<svg width="100%" height="100%" viewBox="0 0 66 66" preserveAspectRatio="xMidYMid slice"><rect width="66" height="66" fill="${bg}"/><path d="M10 70c2-16 12-18 23-18s21 2 23 18z" fill="${hair}"/><rect x="19" y="17" width="28" height="34" rx="14" fill="${skin}"/><path d="M17 31c-2-16 8-21 17-21s17 6 15 21c-4-3-5-9-7-11-6 4-16 3-20 3-1 3-2 6-5 8z" fill="${hair}"/>${eyes}<path d="M28 42q5 4 10 0" stroke="#111" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`;
+const dots='<circle cx="28" cy="34" r="2.2"/><circle cx="38" cy="34" r="2.2"/>',wink='<circle cx="28" cy="34" r="2.2"/><path d="M35 34h6" stroke="#111" stroke-width="2.4" stroke-linecap="round"/>',specs='<g fill="none" stroke="#111" stroke-width="2"><circle cx="27" cy="34" r="5"/><circle cx="39" cy="34" r="5"/></g>'+dots;
+const photo='<svg width="100%" height="100%" viewBox="0 0 240 142" preserveAspectRatio="xMidYMid slice"><rect width="240" height="142" fill="#ffb1a0"/><circle cx="168" cy="58" r="27" fill="#ffe27a"/><path d="M0 84q60-30 118-6t122-10v74H0z" fill="#e2603f"/><g fill="#fff"><path d="M22 62h30v44H22z"/><path d="M58 74h26v36H58z"/><path d="M90 66h24v40H90z"/></g><g fill="#b93c22"><path d="M18 62l19-14 19 14z"/><path d="M55 74l16-11 16 11z"/><path d="M87 66l15-12 15 12z"/></g><g fill="#2b4fd6"><path d="M33 86h9v20h-9zM67 90h8v20h-8zM98 82h8v10h-8z"/></g><path d="M0 104q60-12 120 0t120-2v40H0z" fill="#2f6bff"/><path d="M150 112h44l-8 12h-28z" fill="#111"/><path d="M172 108V80l19 28z" fill="#fff"/></svg>';
+const pieces=[[3,2,'#ffb1a0',photo,'t'],[4,1,'#111','<span style="color:#fff">Lisbon, 3 days</span>','ti k'],[1,1,'',face('#ffc93c','#b97750','#2a1a12',dots),'t'],[1,1,'',face('#7ad0ff','#f3c6a4','#e2603f',specs),'t'],[1,1,'',face('#c9b3ff','#7d4c33','#111',wink),'t'],[1,1,'#ffc93c','24°','t'],[2,1,'#7fe0a8','Direct<span class="sw"></span>',''],[3,1,'#ffb3d6','€<span class="bar"></span>',''],[1,1,'#ff5427','<svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 21C5 15.500 2 12 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 4-3 7.500-10 13z" fill="#fff"/></svg>','t'],
+[1,1,'','<span>5<small>Fri</small></span>','t'],[1,1,'#111','<span style="color:#fff">6<small>Sat</small></span>','t k'],[1,1,'','<span>7<small>Sun</small></span>','t'],[1,1,'#2f6bff','<svg width="30" height="30" viewBox="0 0 24 24"><path d="M2 11 22 2l-7 20-4-8z" fill="#fff"/></svg>','t'],[3,1,'#d9ecff','<svg width="24" height="24" viewBox="0 0 24 24"><rect width="24" height="24" rx="7" fill="#2f6bff"/><path d="M6.500 12.500l4 4 7-8" fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg>Passport packed','pa'],[3,1,'#ff5427','Book the trip','bo']];
+screen.innerHTML=pieces.map(([w,h,bg,html,c])=>`<div class="slot ${c}" style="--w:${w};--h:${h}"><div class="pc ${c}"${bg?` style="background:${bg}"`:''}>${html}</div></div>`).join('');
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),M=window.Matter;
+const FLOOR=88;let engine,loose=false,raf=0,held=null,auto=0,seen=true,last=0,cool=0;
+const list=[...screen.querySelectorAll('.pc')].map(el=>({el,x:0,y:0,a:0,vx:0,vy:0,va:0,body:null,wait:0}));
+const put=p=>p.el.style.transform=p.x||p.y||p.a?`translate(${p.x.toFixed(2)}px,${p.y.toFixed(2)}px) rotate(${p.a.toFixed(4)}rad)`:'';
+function homes(){const s=stage.getBoundingClientRect();for(const p of list){const r=p.el.parentNode.getBoundingClientRect();p.w=r.width;p.h=r.height;p.hx=r.left-s.left+r.width/2;p.hy=r.top-s.top+r.height/2}return s}
+function drop(rain){
+ const s=homes();engine=M.Engine.create({enableSleeping:true});engine.gravity.y=1.1;const wall={isStatic:true,friction:.6};
+ M.Composite.add(engine.world,[M.Bodies.rectangle(s.width/2,s.height-FLOOR+300,s.width*3,600,wall),M.Bodies.rectangle(-300,0,600,s.height*8,wall),M.Bodies.rectangle(s.width+300,0,600,s.height*8,wall)]);
+ const order=list.map((_,i)=>i).sort(()=>Math.random()-.5),wide=s.width>760;
+ list.forEach((p,i)=>{
+  let x=p.hx+p.x,y=p.hy+p.y;const n=order[i];
+  if(rain){const side=n%2?1:-1,room=s.width*(wide?.3:.5);x=side<0?p.w/2+Math.random()*Math.max(0,room-p.w):s.width-p.w/2-Math.random()*Math.max(0,room-p.w);y=-p.h-n*(wide?75:55)}
+  p.body=M.Bodies.rectangle(x,y,p.w,p.h,{chamfer:{radius:Math.min(16,p.h/3)},restitution:.38,friction:.35,frictionAir:.008,angle:rain?(Math.random()-.5)*1.4:p.a});
+  p.body.p=p;
+  if(!rain){M.Body.setVelocity(p.body,{x:(p.hx-s.width/2)/s.width*22+(Math.random()-.5)*8,y:-9-Math.random()*9});M.Body.setAngularVelocity(p.body,(Math.random()-.5)*.25)}
+  else M.Body.setVelocity(p.body,{x:(s.width/2-x)/s.width*5,y:4});
+  M.Composite.add(engine.world,p.body)});
+ loose=true;stage.classList.add('loose');play.textContent='Put it back';wake();
+}
+function home(){clearTimeout(auto);if(!loose)return;loose=false;held=null;engine=null;
+ list.forEach((p,i)=>{p.a=Math.atan2(Math.sin(p.a),Math.cos(p.a));p.wait=i*2.6;p.vx=p.vy=p.va=0;p.body=null});stage.classList.remove('loose');play.textContent='Knock it over';wake()}
+function step(t){
+ raf=0;if(!seen){last=0;return}
+ const dt=Math.min(2.2,last?(t-last)/16.67:1);last=t;let moving=false,sum=0;
+ if(loose){M.Engine.update(engine,16.67*Math.min(dt,1.9));
+  for(const p of list){const b=p.body,W=stage.offsetWidth;if(b.position.x<0||b.position.x>W||b.position.y>stage.offsetHeight-FLOOR){M.Body.setPosition(b,{x:Math.max(p.w/2,Math.min(W-p.w/2,b.position.x)),y:-p.h});M.Body.setVelocity(b,{x:0,y:0})}
+   p.x=b.position.x-p.hx;p.y=b.position.y-p.hy;p.a=b.angle;put(p);if(!b.isSleeping)moving=true}
+ }else for(let k=0;k<2;k++)for(const p of list){
+  if(p.wait>0){p.wait-=dt/2;moving=true;continue}if(held&&held.p===p){moving=true;continue}
+  const h=dt/2;for(const[c,v]of[['x','vx'],['y','vy'],['a','va']]){p[v]=(p[v]-p[c]*.045*h)*Math.pow(.76,h);p[c]+=p[v]*h}
+  if(Math.abs(p.x)+Math.abs(p.y)+Math.abs(p.vx)+Math.abs(p.vy)<.12&&Math.abs(p.a)<.002)p.x=p.y=p.a=p.vx=p.vy=p.va=0;else moving=true;put(p)}
+ for(const p of list)sum+=Math.hypot(p.x,p.y);const m=sum/list.length;
+ off.textContent=m<.05?'Every piece back, 0px off':`Pieces are ${m<10?m.toFixed(1):Math.round(m)}px out of place`;
+ if(moving||held)raf=requestAnimationFrame(step);else last=0;
+}
+const wake=()=>{if(!raf)raf=requestAnimationFrame(step)};
+screen.addEventListener('pointerdown',e=>{const el=e.target.closest('.pc');if(!el||calm.matches||!M||e.button)return;const p=list.find(q=>q.el===el);clearTimeout(auto);el.setPointerCapture(e.pointerId);
+ const s=stage.getBoundingClientRect(),pt={x:e.clientX-s.left,y:e.clientY-s.top};held={p,id:e.pointerId,sx:pt.x-p.x,sy:pt.y-p.y,px:pt.x,vx:0};el.parentNode.style.zIndex=5;
+ if(loose){M.Sleeping.set(p.body,false);const d={x:pt.x-p.body.position.x,y:pt.y-p.body.position.y};held.c=M.Constraint.create({pointA:pt,bodyB:p.body,pointB:d,stiffness:.16,damping:.12,length:0});M.Composite.add(engine.world,held.c)}
+ wake()});
+screen.addEventListener('pointermove',e=>{if(!held||held.id!==e.pointerId)return;const s=stage.getBoundingClientRect(),x=e.clientX-s.left,y=e.clientY-s.top,p=held.p;
+ if(held.c){held.c.pointA={x,y};for(const q of list)M.Sleeping.set(q.body,false)}
+ else{held.vx=held.vx*.7+(x-held.px)*.3;held.px=x;p.x=x-held.sx;p.y=y-held.sy;p.a=Math.max(-.35,Math.min(.35,held.vx*.03));put(p)}wake()});
+const let_go=e=>{if(!held||held.id!==e.pointerId)return;if(held.c&&engine)M.Composite.remove(engine.world,held.c);const el=held.p.el;setTimeout(()=>el.parentNode.style.zIndex='',500);held=null;wake()};
+screen.addEventListener('pointerup',let_go);screen.addEventListener('pointercancel',let_go);
+play.onclick=()=>{clearTimeout(auto);loose?home():drop(false)};
+const still=()=>{play.hidden=calm.matches||!M;if(play.hidden)off.textContent=''};still();
+new IntersectionObserver(([e])=>{seen=e.isIntersecting;if(seen)wake()}).observe(stage);
+let width=innerWidth;addEventListener('resize',()=>{width=innerWidth;clearTimeout(auto);if(loose){loose=false;engine=null;stage.classList.remove('loose');play.textContent='Knock it over'}for(const p of list){p.x=p.y=p.a=p.vx=p.vy=p.va=p.wait=0;put(p)}wake()});
+if(!play.hidden){drop(true);auto=setTimeout(home,5200)}
+}</script>
+<script>{
+const $=i=>document.getElementById(i),W=320,H=260;
+const P=[['size','Text size',15,23,.5,'px'],['ls','Spacing',-.04,.06,.005,'em'],['radius','Corner radius',0,28,1,'px'],['btn','Button height',26,54,1,'px']];
+let truth={size:19,ls:-.015,radius:16,btn:40},me={size:21.5,ls:.02,radius:5,btn:31},best=Infinity,busy=false;
+$('ctl').innerHTML=P.map(([k,n,a,b,s])=>`<label for="p-${k}">${n}<output id="o-${k}"></output><input type="range" id="p-${k}" min="${a}" max="${b}" step="${s}"></label>`).join('');
+const small=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c.getContext('2d',{willReadFrequently:true})};
+const sa=small(),sb=small(),big={};
+for(const i of['ref','mine','diff'])big[i]=$(i).getContext('2d',{willReadFrequently:true});
+// letter by letter, so spacing works in every browser
+function line(g,t,x,y,sp){for(const ch of t){g.fillText(ch,x,y);x+=g.measureText(ch).width+sp}}
+function wide(g,t,sp){let w=0;for(const ch of t)w+=g.measureText(ch).width+sp;return w}
+function wrap(g,t,max,sp){const out=[];let l='';for(const w of t.split(' ')){const n=l?l+' '+w:w;if(l&&wide(g,n,sp)>max){out.push(l);l=w}else l=n}out.push(l);return out}
+function card(g,p){
+ const k=g.canvas.width/W;g.setTransform(k,0,0,k,0,0);
+ g.fillStyle='#ececec';g.fillRect(0,0,W,H);
+ g.fillStyle='#fff';g.beginPath();g.roundRect(24,20,272,220,p.radius);g.fill();
+ g.textBaseline='alphabetic';g.fillStyle='#111';
+ g.font=`600 ${p.size}px Geist,system-ui,sans-serif`;line(g,'Your build is live',44,60,p.ls*p.size);
+ const s=p.size*.78;g.font=`400 ${s}px Geist,system-ui,sans-serif`;g.fillStyle='#5c5c5c';
+ wrap(g,'Share the link with your team and collect feedback in one place.',232,p.ls*s).forEach((t,i)=>line(g,t,44,60+p.size*1.35+i*s*1.45,p.ls*s));
+ g.fillStyle='#ff5427';g.beginPath();g.roundRect(44,220-p.btn,232,p.btn,Math.min(p.radius*.6,p.btn/2));g.fill();
+ g.fillStyle='#111';g.font='500 15px Geist,system-ui,sans-serif';g.textAlign='center';g.fillText('Open preview',160,220-p.btn/2+5);g.textAlign='start';
+}
+// same measure as the skill's diff.py: greyscale of the per-channel difference, averaged
+function compare(a,b,paint){
+ const w=a.canvas.width,h=a.canvas.height,x=a.getImageData(0,0,w,h).data,y=b.getImageData(0,0,w,h).data;
+ const o=paint&&paint.createImageData(w,h);let sum=0;
+ for(let i=0;i<x.length;i+=4){
+  const d=Math.round((Math.abs(x[i]-y[i])*299+Math.abs(x[i+1]-y[i+1])*587+Math.abs(x[i+2]-y[i+2])*114)/1000);sum+=d;
+  if(o){const v=Math.min(1,d/90);o.data[i]=255*v;o.data[i+1]=84*v+d*.4;o.data[i+2]=39*v+d*.3;o.data[i+3]=255}
+ }
+ if(o)paint.putImageData(o,0,0);return sum/(w*h);
+}
+const show=(k,v)=>k==='ls'?(+v.toFixed(3))+'em':v+'px';
+function draw(){
+ card(big.mine,me);const d=compare(big.ref,big.mine,big.diff);
+ $('score').textContent=d.toFixed(2);$('score').className=d<.005?'score ok':'score';
+ for(const[k]of P){$('p-'+k).value=me[k];$('o-'+k).textContent=show(k,me[k])}
+ return d;
+}
+function fresh(){card(big.ref,truth);card(sa,truth);draw()}
+const vals=([,,a,b,s])=>Array.from({length:Math.round((b-a)/s)+1},(_,i)=>+(a+i*s).toFixed(4));
+const lock=v=>{busy=v;for(const e of document.querySelectorAll('#ctl input,#solve,#next'))e.disabled=v};
+// a real search: it only sees the reference pixels, never the answer
+async function solve(){
+ if(busy)return;lock(true);const start=draw(),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let n=0;
+ const text=[];for(const s of vals(P[0]))for(const l of vals(P[1]))text.push({size:s,ls:l});
+ const jobs=[['Fitting the type',text,7],['Finding the corner radius',vals(P[2]).map(radius=>({radius})),1],['Finding the button height',vals(P[3]).map(btn=>({btn})),1]];
+ for(const[msg,tries,per]of jobs){
+  $('say').textContent=msg+'…';let top=Infinity,keep={...me};
+  for(let i=0;i<tries.length;i++){
+   const t={...me,...tries[i]};card(sb,t);n++;const d=compare(sa,sb);if(d<top){top=d;keep=t}
+   if(!calm&&i%per===0){const was=me;me=t;draw();me=was;await new Promise(requestAnimationFrame)}
+  }
+  me=keep;draw();
+ }
+ const end=draw();lock(false);
+ $('say').textContent=`${n} renders: ${start.toFixed(2)} down to ${end.toFixed(2)}.`+(best<Infinity&&best>=.005?` Your best by eye was ${best.toFixed(2)}.`:'');
+}
+$('ctl').addEventListener('input',e=>{if(busy)return;me[e.target.id.slice(2)]=+e.target.value;const d=draw();best=Math.min(best,d);$('say').textContent=d<.005?'Exact match. Nice eye.':'Your best so far: '+best.toFixed(2)});
+$('solve').onclick=solve;
+$('next').onclick=()=>{const any=p=>{const v=vals(p),m=Math.floor(v.length*.15);return v[m+Math.floor(Math.random()*(v.length-2*m))]};for(const p of P){truth[p[0]]=any(p);me[p[0]]=any(p)}best=Infinity;$('say').textContent='';fresh()};
+for(const b of document.querySelectorAll('[data-copy]'))b.onclick=async()=>{const c=b.previousElementSibling;try{await navigator.clipboard.writeText(c.textContent);b.textContent='Copied'}catch{getSelection().selectAllChildren(c);b.textContent='Selected'}setTimeout(()=>b.textContent='Copy',1600)};
+const boot=async d=>{if(d?.truth){truth=d.truth;me=d.me;best=d.best??Infinity}fresh();try{await Promise.all(['400','500','600'].map(w=>document.fonts.load(w+' 16px Geist')))}catch{}if(!busy)fresh()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({truth,me,best:best<Infinity?best:null}));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}</script></body></html>
