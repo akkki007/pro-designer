@@ -1,7 +1,7 @@
 {
   "name": "twinshot",
-  "version": "0.2.0",
-  "description": "Rebuild a UI from a reference image and prove the match: calibrate, measure, fit fonts, trace marks, render, diff, fix.",
+  "version": "0.3.0",
+  "description": "Rebuild a UI from a reference image and prove the match: calibrate, measure, fit fonts, trace marks, render, diff, fix. Visits inspiration sites to measure their motion.",
   "author": { "name": "akkki007" },
   "license": "MIT",
   "keywords": ["design", "frontend", "pixel-perfect", "clone", "css", "screenshot", "diff"]

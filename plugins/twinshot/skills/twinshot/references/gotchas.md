@@ -15,4 +15,6 @@
 | Colours slightly off everywhere | Reference has a colour profile or JPEG shift | Sample flat areas and take the mode, not one pixel; compare in the same colour space (PNG, sRGB) |
 | Traced logo looks blocky | Tiny source mark | Use the official SVG, or raise `--upsample`, or set the wordmark in the matching font |
 | `bands.py` merges two lines into one band | Low threshold catching a gradient or guide lines | Raise `--threshold` or narrow the region so its left column is plain background |
-| Hover and active states not covered | Diff only sees the static state | Check states manually; note them as unverified in the report |
+| Hover and active states not covered | Diff only sees the static state | `visit.py` measures hover; check pressed and focus states manually and note what is unverified |
+| `visit.py` says a canvas drag moved nothing | The movement is drawn inside the canvas, not made of elements | Read the drag film strip; time it from the frame stamps |
+| `visit.py` finds nothing to drag, but the page has something | It only looks at the first screen, for grab cursors, sliders and `touch-action: none` | Drag it with your own browser tool, or ask for a recording |

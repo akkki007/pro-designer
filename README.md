@@ -7,6 +7,9 @@ match with numbers. It doesn't eyeball the image: it measures it, fits fonts by
 real text width, traces logos to SVG, and loops render → diff → fix until line
 wraps, positions and pixels line up.
 
+Give it a link instead of an image and it **visits the site first**: it watches the load, drags,
+flings, hovers and scrolls, measures the motion, then builds your page to feel the same.
+
 Works with any web stack: Next.js, React, plain HTML/CSS, Tailwind.
 
 ## Install
@@ -54,6 +57,8 @@ Give Claude a design image and ask, for example:
 
 > How close is http://localhost:3000 to this screenshot?
 
+> Build my landing page inspired by https://example.com. I love how the cards drag.
+
 ## The workflow
 
 1. **Intake:** reference at full resolution, target stack, viewport, branding check.
@@ -65,6 +70,13 @@ Give Claude a design image and ask, for example:
 7. **Render, diff, fix:** same DPR render, worst strips first, paired band deltas, side-by-side review.
 8. **Verify and report:** build checks, narrow viewport, final numbers.
 
+### From an inspiration site
+
+1. **Visit:** open it in Chrome, film the load, move the pointer, drag and fling, scroll, hover, click.
+2. **Analyse:** name what makes it feel that way, with durations, easings, glide and friction.
+3. **Build:** your words, brand and artwork, on its rhythm and physics. No copied code or art.
+4. **Compare:** visit your page the same way and fix what differs.
+
 ## Scripts
 
 | Script | What it does |
@@ -74,6 +86,7 @@ Give Claude a design image and ask, for example:
 | `diff.py` | Mean diff, strong-difference %, worst strips, heatmap, side-by-side |
 | `fit_text.py` | Solves font-size or letter-spacing to hit a measured width, using real glyph ink |
 | `trace_mark.py` | Turns a flat-colour logo crop into an SVG path in CSS px |
+| `visit.py` | Uses a live site like a person and measures its motion; `--compare` checks your page against it |
 
 Every script has `--help`.
 
@@ -81,6 +94,8 @@ Every script has `--help`.
 
 Clone designs you own or have permission to use, or treat third-party designs as
 private study. Do not publish a copy of someone else's brand as theirs or as yours.
+From an inspiration site, take ideas, rhythm and motion, not its code, words or artwork. If a site
+blocks automated visits, `visit.py` stops there.
 
 ## License
 

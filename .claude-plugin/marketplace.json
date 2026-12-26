@@ -5,14 +5,14 @@
   },
   "metadata": {
     "description": "Rebuild UI from a reference image and prove the match with a render-diff loop.",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "plugins": [
     {
       "name": "twinshot",
       "source": "./plugins/twinshot",
-      "description": "Measure a reference image, fit fonts by real text width, trace logos to SVG, and diff the render until it matches.",
-      "version": "0.2.0",
+      "description": "Measure a reference image, fit fonts by real text width, trace logos to SVG, and diff the render until it matches. Visits inspiration sites to measure their motion.",
+      "version": "0.3.0",
       "category": "development",
       "keywords": [
         "design",
