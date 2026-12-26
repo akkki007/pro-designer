@@ -1,9 +1,9 @@
 ---
-name: pixel-clone
+name: twinshot
 description: Rebuild a UI from a reference image (screenshot, mockup, email, landing page, component) so the render matches it pixel for pixel, in any web stack (Next.js, React, plain HTML/CSS, Tailwind). Use when the user gives a design image and asks to clone it, copy it exactly, match it pixel perfect, build it "tip to tip", or check how close an existing page is to a reference. Measures the reference instead of eyeballing it, fits fonts by real text width, traces logos to SVG, and runs a render-diff-fix loop with numbers.
 ---
 
-# Pixel clone
+# Twinshot
 
 Build from **measurements**, then prove the result with a **diff**. Never claim "pixel perfect" without the numbers from step 7.
 

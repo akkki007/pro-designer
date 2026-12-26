@@ -1,7 +1,6 @@
-# pro-designer
+# twinshot
 
-Home of the **pixel-clone** skill.
-
+**Give Claude a screenshot. Get its twin in code.** [See the site](https://pixel-clone-liard.vercel.app)
 
 A Claude Code skill that rebuilds a UI from a reference image and **proves** the
 match with numbers. It doesn't eyeball the image: it measures it, fits fonts by
@@ -21,25 +20,25 @@ npx skills add akkki007/pro-designer
 **Claude Code (plugin marketplace)**
 
 ```
-/plugin install pixel-clone --marketplace akkki007/pro-designer
+/plugin install twinshot --marketplace akkki007/pro-designer
 ```
 
 On Claude Code older than 2.1.275, use two steps:
 
 ```
 /plugin marketplace add akkki007/pro-designer
-/plugin install pixel-clone@pro-designer
+/plugin install twinshot@twinshot
 ```
 
 **Claude.ai / Claude Desktop (upload a skill)**
 
-Zip the `plugins/pixel-clone/skills/pixel-clone` folder and upload it under
+Zip the `plugins/twinshot/skills/twinshot` folder and upload it under
 Settings → Capabilities → Skills.
 
 **Manual (Claude Code, personal)**
 
 ```
-cp -r plugins/pixel-clone/skills/pixel-clone ~/.claude/skills/
+cp -r plugins/twinshot/skills/twinshot ~/.claude/skills/
 ```
 
 ## Requirements

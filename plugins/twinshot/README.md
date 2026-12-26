@@ -1,4 +1,4 @@
-# pixel-clone
+# twinshot
 
 Rebuilds a UI from a reference image (screenshot, mockup, email or landing page)
 and proves the match with numbers. The skill calibrates the image's device pixel
@@ -10,6 +10,6 @@ Needs Python 3 with Pillow and Google Chrome or Chromium. Ask Claude to "clone t
 design pixel perfect" with an image attached, or to compare a running page with a
 screenshot. Install:
 
-    /plugin install pixel-clone --marketplace akkki007/pro-designer
+    /plugin install twinshot --marketplace akkki007/pro-designer
 
 See the repository README for the full workflow and scripts.

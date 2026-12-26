@@ -1,6 +1,6 @@
 {
-  "name": "pixel-clone",
-  "version": "0.1.0",
+  "name": "twinshot",
+  "version": "0.2.0",
   "description": "Rebuild a UI from a reference image and prove the match: calibrate, measure, fit fonts, trace marks, render, diff, fix.",
   "author": { "name": "akkki007" },
   "license": "MIT",
