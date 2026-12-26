@@ -1,6 +1,6 @@
 # twinshot
 
-**Give Claude a screenshot. Get its twin in code.** [See the site](https://pixel-clone-liard.vercel.app)
+**Give Claude a screenshot. Get its twin in code.** [See the site](https://twinshot.akkki.tech)
 
 A Claude Code skill that rebuilds a UI from a reference image and **proves** the
 match with numbers. It doesn't eyeball the image: it measures it, fits fonts by
