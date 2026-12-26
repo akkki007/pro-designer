@@ -34,7 +34,7 @@ h1{font-weight:500;font-size:44px;line-height:48px;letter-spacing:-.045em;}h1 sp
 .cols h2{font-size:13.5px;line-height:19px;font-weight:500;margin-bottom:16px}
 .res{padding-top:72px}.res h2{font-weight:500;font-size:32px;line-height:36px;letter-spacing:-.04em}
 .note{max-width:62ch;margin-top:12px;color:var(--soft);font-size:15px;line-height:22px;letter-spacing:0}.note b{font-weight:500;color:var(--ink)}
-.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:32px}
+.pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:32px}
 .pair a{display:block;border:1px solid var(--line);background:#fff;overflow:hidden;aspect-ratio:4/3}
 .pair img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;transition:object-position 1.2s ease}.pair a:hover img,.pair a:focus-visible img{object-position:50% 100%;transition:object-position 6s cubic-bezier(.45,.05,.55,.95)}
 figure{margin:0}figcaption{display:flex;justify-content:space-between;gap:4px 16px;flex-wrap:wrap;margin-top:12px;color:var(--soft)}figcaption b{font-weight:500;color:var(--ink)}
@@ -44,6 +44,7 @@ figure{margin:0}figcaption{display:flex;justify-content:space-between;gap:4px 16
 .mode{display:flex;border:1px solid var(--line);background:var(--well)}.mode button{width:29px;height:25px;display:grid;place-items:center;color:var(--soft)}.mode svg{width:13px;height:13px}.mode button[aria-pressed=true]{background:var(--on);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
 .mark{position:relative;margin-top:86px;margin-bottom:48px}.mark canvas{display:block;width:100%}.mark .halo{position:absolute;inset:0;height:100%;filter:blur(16px);opacity:.34;pointer-events:none}
 @media(max-width:860px){.info{flex-direction:column;gap:36px;padding-top:48px}.cols{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px}.end{margin-top:34px}.mark{margin-top:52px;margin-bottom:28px}.wrap{width:auto;margin:0 20px}}
+@media(max-width:1100px){.pair{gap:28px 20px}figcaption{display:block}figcaption span{display:block;margin-top:2px}}
 @media(max-width:700px){.pair{grid-template-columns:minmax(0,1fr)}.res{padding-top:48px}.res h2{font-size:28px;line-height:32px}}
 @media(max-width:520px){h1{font-size:min(44px,7.800vw);line-height:1.12}.info p br{display:none}.info p{max-width:290px}.cmd{font-size:12.500px;height:44px;gap:10px;padding:0 13px}.hero::before{flex-basis:64px}.cols li{height:36px}.mode button{width:40px;height:36px}.mark .halo{filter:blur(10px)}.end a{padding:8px 0}}
 @media(max-width:350px){.cmd{font-size:11px;padding:0 9px;gap:8px}.cmd svg{width:13px;height:13px}.hero{padding:0 10px}.cols{gap:0 10px;font-size:12.500px}}
@@ -53,10 +54,11 @@ figure{margin:0}figcaption{display:flex;justify-content:space-between;gap:4px 16
 <h1><span>Give Claude a screenshot. </span><span>Get its twin in code.</span></h1>
 <button class="cmd" id="cmd" aria-label="Copy the install command"><span id="txt">npx skills add akkki007/twinshot</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.400" aria-hidden="true"><path id="ico" d="M5.500 5.500h8v8h-8zM10.500 5.500v-3h-8v8h3"/></svg></button></main>
 <section class="wrap res" aria-labelledby="rt"><h2 id="rt">Results</h2>
-<p class="note"><b>These designs are not mine, and I don’t claim them as mine.</b> They are references from X, rebuilt in code with this skill to show what it can do. All credit goes to the original designers and brands.</p>
+<p class="note"><b>These designs are not mine, and I don’t claim them as mine.</b> They are references from X, rebuilt in code with this skill to show what it can do. All credit goes to the original designers and brands. DocSuite is my own app, but its look follows a reference too.</p>
 <div class="pair">
 <figure><a href="results/nexora.webp" aria-label="See the full Nexora rebuild"><img src="results/nexora.webp" width="1600" height="2592" loading="lazy" alt="Rebuild of the Nexora landing page, with a painted orange and green header that breaks into pixels"></a><figcaption><b>Nexora, landing page</b><span>Reference from X, not my design</span></figcaption></figure>
 <figure><a href="results/mindcloud.webp" aria-label="See the full MindCloud rebuild"><img src="results/mindcloud.webp" width="1600" height="2562" loading="lazy" alt="Rebuild of a MindCloud email, with a blue glowing header above a white body"></a><figcaption><b>MindCloud, email</b><span>Reference from X, not my design</span></figcaption></figure>
+<figure><a href="results/docsuite.webp" aria-label="See the full DocSuite hero"><img src="results/docsuite.webp" width="1600" height="1200" loading="lazy" alt="Hero section of DocSuite, with a blue sky header above a preview of the document vault"></a><figcaption><b>DocSuite, hero section</b><span>My app, design from a reference</span></figcaption></figure>
 </div></section>
 <footer class="wrap"><div class="info"><div>
 <div class="brand"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.750 1.750h8v8h-8z" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M6 6h9v9H6z" fill="var(--hot)"/></svg>twinshot</div>
