@@ -12,6 +12,12 @@ Works with any web stack: Next.js, React, plain HTML/CSS, Tailwind.
 
 ## Install
 
+**Any agent ([skills.sh](https://skills.sh))**
+
+```
+npx skills add akkki007/pro-designer
+```
+
 **Claude Code (plugin marketplace)**
 
 ```
