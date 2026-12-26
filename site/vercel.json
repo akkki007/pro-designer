@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/:from(x|linkedin|reddit|hn)", "destination": "/index.html" }
+  ]
+}
