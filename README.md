@@ -14,19 +14,19 @@ Works with any web stack: Next.js, React, plain HTML/CSS, Tailwind.
 **Any agent ([skills.sh](https://skills.sh))**
 
 ```
-npx skills add akkki007/pro-designer
+npx skills add akkki007/twinshot
 ```
 
 **Claude Code (plugin marketplace)**
 
 ```
-/plugin install twinshot --marketplace akkki007/pro-designer
+/plugin install twinshot --marketplace akkki007/twinshot
 ```
 
 On Claude Code older than 2.1.275, use two steps:
 
 ```
-/plugin marketplace add akkki007/pro-designer
+/plugin marketplace add akkki007/twinshot
 /plugin install twinshot@twinshot
 ```
 

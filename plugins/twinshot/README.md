@@ -10,6 +10,6 @@ Needs Python 3 with Pillow and Google Chrome or Chromium. Ask Claude to "clone t
 design pixel perfect" with an image attached, or to compare a running page with a
 screenshot. Install:
 
-    /plugin install twinshot --marketplace akkki007/pro-designer
+    /plugin install twinshot --marketplace akkki007/twinshot
 
 See the repository README for the full workflow and scripts.
